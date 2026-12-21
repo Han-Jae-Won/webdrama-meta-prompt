@@ -1,0 +1,9 @@
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+engine/.gradle/
+engine/build/
+engine/.kotlin/

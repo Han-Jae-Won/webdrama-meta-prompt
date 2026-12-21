@@ -1,0 +1,31 @@
+[
+  {
+    "name": "defaults",
+    "values": {},
+    "inputs": {}
+  },
+  {
+    "name": "custom",
+    "values": {
+      "genre": "thriller",
+      "target": "30s",
+      "tone": "dark",
+      "aspect": "9:16",
+      "episodes": "12",
+      "episode_no": "3",
+      "trope": "revenge",
+      "twist": "pov",
+      "idea": "  야간 편의점 알바생이 CCTV로 본 것  ",
+      "veo_dialogue_lang": "en"
+    },
+    "inputs": {
+      "trend_report": "트렌드 A\n트렌드 B",
+      "chosen_concept": "기획안 2번",
+      "series_bible": "바이블",
+      "prev_episode": "",
+      "episode_script": "대본",
+      "character_dna": "[MINJI] ...",
+      "final_script": "최종"
+    }
+  }
+]
