@@ -1,5 +1,5 @@
 @echo off
-rem 실행 파일(.exe) 만들기: dist\WebdramaMetaPrompt\WebdramaMetaPrompt.exe 가 생깁니다
+rem Build an .exe into dist\WebdramaMetaPrompt\WebdramaMetaPrompt.exe
 cd /d "%~dp0\.."
 if not exist .venv (
     py -3 -m venv .venv
