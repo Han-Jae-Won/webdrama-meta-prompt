@@ -1,0 +1,56 @@
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+
+import render  # noqa: E402
+
+MANIFEST = render.load_manifest()
+ALL_IDS = [MANIFEST["master"]["id"]] + [s["id"] for s in MANIFEST["steps"]]
+
+
+@pytest.mark.parametrize("step_id", ALL_IDS)
+def test_every_step_renders_without_leftover_placeholders(step_id):
+    text = render.render(step_id)
+    assert "{{" not in text and "}}" not in text
+
+
+@pytest.mark.parametrize("step_id", ALL_IDS)
+def test_every_select_option_renders(step_id):
+    for var in MANIFEST["variables"]:
+        for opt in var.get("options", []):
+            render.render(step_id, {var["id"]: opt["value"]})
+
+
+def test_template_files_and_placeholders_match_manifest():
+    var_ids = {v["id"] for v in MANIFEST["variables"]}
+    for step in MANIFEST["steps"] + [MANIFEST["master"]]:
+        text = (render.TEMPLATES_DIR / step["file"]).read_text(encoding="utf-8")
+        input_ids = {i["id"] for i in step.get("inputs", [])}
+        used_inputs = set(re.findall(r"\{\{input:([^}]+)\}\}", text))
+        assert used_inputs == input_ids, step["id"]
+        for name in re.findall(r"\{\{([a-z_]+)\}\}", text):
+            assert name in var_ids, (step["id"], name)
+
+
+def test_values_and_inputs_are_inserted():
+    text = render.render("concept", {"genre": "thriller", "idea": "야간 편의점 알바생"},
+                         {"trend_report": "트렌드 리포트 본문"})
+    assert "스릴러·범죄" in text
+    assert "야간 편의점 알바생" in text
+    assert "트렌드 리포트 본문" in text
+
+
+def test_empty_optional_input_uses_empty_prompt_and_required_shows_hint():
+    assert "트렌드 리포트는 없습니다" in render.render("concept")
+    assert "[여기에 '1단계에서 고른 기획안' 내용을 붙여넣으세요]" in render.render("bible")
+
+
+def test_invalid_values_raise():
+    with pytest.raises(render.RenderError):
+        render.render("concept", {"genre": "nope"})
+    with pytest.raises(render.RenderError):
+        render.render("script", {"episodes": 3, "episode_no": 5})

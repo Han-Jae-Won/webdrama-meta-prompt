@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "name": "웹드라마 메타 프롬프트 생성기",
+  "placeholder_syntax": "{{variable_id}} 는 변수 값으로, {{input:input_id}} 는 사용자가 붙여넣은 이전 단계 결과로 바뀝니다.",
+  "variables": [
+    {
+      "id": "genre",
+      "label": "장르",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        {"value": "auto", "label": "자동 추천", "prompt": "장르는 정하지 않았습니다. 최신 트렌드와 독창성을 고려해 가장 승산 있는 장르를 직접 골라 주세요"},
+        {"value": "romance", "label": "로맨스", "prompt": "로맨스"},
+        {"value": "romcom", "label": "로맨틱 코미디", "prompt": "로맨틱 코미디"},
+        {"value": "thriller", "label": "스릴러·범죄", "prompt": "스릴러·범죄"},
+        {"value": "mystery", "label": "미스터리", "prompt": "미스터리"},
+        {"value": "highteen", "label": "하이틴·학원물", "prompt": "하이틴·학원물"},
+        {"value": "office", "label": "직장·오피스", "prompt": "직장·오피스 드라마"},
+        {"value": "family", "label": "가족·휴먼", "prompt": "가족·휴먼 드라마"},
+        {"value": "fantasy", "label": "판타지·회귀", "prompt": "판타지(회귀·환생·초능력 포함)"},
+        {"value": "revenge", "label": "복수극", "prompt": "복수극"},
+        {"value": "horror", "label": "호러", "prompt": "호러"},
+        {"value": "comedy", "label": "코미디·시트콤", "prompt": "코미디·시트콤"}
+      ]
+    },
+    {
+      "id": "target",
+      "label": "타깃 시청자",
+      "type": "select",
+      "default": "20s",
+      "options": [
+        {"value": "teen", "label": "10대", "prompt": "10대 (중고등학생)"},
+        {"value": "20s", "label": "20대", "prompt": "20대 (대학생·사회초년생)"},
+        {"value": "30s", "label": "30대", "prompt": "30대 (직장인)"},
+        {"value": "4050", "label": "40~50대", "prompt": "40~50대"},
+        {"value": "all", "label": "전 연령", "prompt": "전 연령"},
+        {"value": "global", "label": "글로벌(해외)", "prompt": "해외 시청자 (자막으로 보는 글로벌 K-콘텐츠 팬)"}
+      ]
+    },
+    {
+      "id": "tone",
+      "label": "톤",
+      "type": "select",
+      "default": "balanced",
+      "options": [
+        {"value": "light", "label": "가볍고 유쾌", "prompt": "가볍고 유쾌한 톤 (웃음 비중 높음)"},
+        {"value": "balanced", "label": "웃음과 긴장 반반", "prompt": "웃음과 긴장이 섞인 톤"},
+        {"value": "emotional", "label": "감성·눈물", "prompt": "감성적이고 여운이 남는 톤"},
+        {"value": "dark", "label": "어둡고 긴장감", "prompt": "어둡고 긴장감 높은 톤"}
+      ]
+    },
+    {
+      "id": "aspect",
+      "label": "화면비",
+      "type": "select",
+      "default": "16:9",
+      "options": [
+        {"value": "16:9", "label": "가로 16:9 (유튜브)", "prompt": "16:9 가로"},
+        {"value": "9:16", "label": "세로 9:16 (쇼츠·릴스)", "prompt": "9:16 세로"}
+      ]
+    },
+    {
+      "id": "episodes",
+      "label": "총 회차 수",
+      "type": "number",
+      "default": 8,
+      "min": 1,
+      "max": 30
+    },
+    {
+      "id": "episode_no",
+      "label": "이번에 만들 회차",
+      "type": "number",
+      "default": 1,
+      "min": 1,
+      "max": 30
+    },
+    {
+      "id": "trope",
+      "label": "기본 트로프(클리셰)",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        {"value": "auto", "label": "자동 추천", "prompt": "트로프는 정하지 않았습니다. 장르와 타깃에 맞는 검증된 트로프를 하나 골라 주세요"},
+        {"value": "chaebol", "label": "재벌 로맨스", "prompt": "재벌 로맨스"},
+        {"value": "contract", "label": "계약 관계", "prompt": "계약 결혼·계약 연애"},
+        {"value": "regression", "label": "회귀·환생", "prompt": "회귀·환생"},
+        {"value": "hidden_identity", "label": "숨겨진 정체", "prompt": "숨겨진 정체"},
+        {"value": "revenge", "label": "복수", "prompt": "복수"},
+        {"value": "status_flip", "label": "신분 역전", "prompt": "신분 역전"},
+        {"value": "rivals", "label": "라이벌", "prompt": "라이벌 관계 (캠퍼스·직장)"},
+        {"value": "first_love", "label": "첫사랑 재회", "prompt": "첫사랑 재회"},
+        {"value": "family_secret", "label": "가족의 비밀", "prompt": "가족의 비밀"},
+        {"value": "power_gap", "label": "갑을 관계", "prompt": "갑을 관계 역전"}
+      ]
+    },
+    {
+      "id": "twist",
+      "label": "비트는 방식(독창성)",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        {"value": "auto", "label": "자동 추천", "prompt": "비트는 방식은 정하지 않았습니다. 아래 7가지 중 이 이야기를 가장 신선하게 만드는 것을 1~2개 골라 주세요"},
+        {"value": "genre_mix", "label": "장르 교배", "prompt": "장르 교배 (예: 가족극 + 미스터리, 로맨스 + 스릴러)"},
+        {"value": "moral_dilemma", "label": "도덕적 딜레마 주인공", "prompt": "옳은 선택을 하지 않는 도덕적 딜레마의 주인공"},
+        {"value": "pov", "label": "관점 전환", "prompt": "관점 전환 (악역·조연·사물의 시점)"},
+        {"value": "inversion", "label": "기대 역전", "prompt": "기대 역전 (강자와 약자, 가해자와 피해자의 뒤집기)"},
+        {"value": "unusual_world", "label": "낯선 직업·공간", "prompt": "낯선 직업·공간 (잘 다뤄지지 않은 직업이나 장소)"},
+        {"value": "format", "label": "형식 실험", "prompt": "형식 실험 (페이크 다큐, 채팅 화면, 1인칭 카메라, 같은 하루 반복 등)"},
+        {"value": "real_issue", "label": "현실 이슈 접목", "prompt": "현실 이슈 접목 (전세 사기, AI 대체, 고령화, 1인 가구 등)"}
+      ]
+    },
+    {
+      "id": "idea",
+      "label": "내 아이디어 (선택)",
+      "type": "text",
+      "multiline": true,
+      "default": "",
+      "empty_prompt": "따로 정한 아이디어는 없습니다."
+    },
+    {
+      "id": "veo_dialogue_lang",
+      "label": "Veo 대사 언어",
+      "type": "select",
+      "default": "ko",
+      "options": [
+        {"value": "ko", "label": "한국어", "prompt": "Korean"},
+        {"value": "en", "label": "영어", "prompt": "English"}
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "trend",
+      "order": 0,
+      "title": "0. 최신 트렌드 조사",
+      "target": "claude",
+      "file": "steps/00_trend_research.md",
+      "description": "Claude에게 웹 검색으로 최신 웹드라마·숏드라마 트렌드를 조사하게 합니다. (Claude의 웹 검색 기능을 켜고 붙여넣으세요)",
+      "inputs": []
+    },
+    {
+      "id": "concept",
+      "order": 1,
+      "title": "1. 기획안 3개 받기",
+      "target": "claude",
+      "file": "steps/01_concept.md",
+      "description": "트렌드 조사 결과를 바탕으로 서로 다른 기획안 3개를 받고 점수로 비교합니다.",
+      "inputs": [
+        {"id": "trend_report", "label": "0단계 결과 (트렌드 리포트)", "optional": true, "empty_prompt": "트렌드 리포트는 없습니다. 당신이 알고 있는 최근 트렌드를 기준으로 판단해 주세요."}
+      ]
+    },
+    {
+      "id": "bible",
+      "order": 2,
+      "title": "2. 시리즈 바이블 (인물·회차 구성)",
+      "target": "claude",
+      "file": "steps/02_series_bible.md",
+      "description": "고른 기획안으로 인물 설정(캐릭터 DNA 포함), 세계관, 전체 회차 구성을 만듭니다.",
+      "inputs": [
+        {"id": "chosen_concept", "label": "1단계에서 고른 기획안", "optional": false}
+      ]
+    },
+    {
+      "id": "script",
+      "order": 3,
+      "title": "3. 회차 대본 (10분)",
+      "target": "claude",
+      "file": "steps/03_episode_script.md",
+      "description": "시리즈 바이블을 바탕으로 이번 회차의 10분 대본을 씬별 초 단위로 씁니다.",
+      "inputs": [
+        {"id": "series_bible", "label": "2단계 결과 (시리즈 바이블)", "optional": false},
+        {"id": "prev_episode", "label": "이전 회차 대본 요약 (선택)", "optional": true, "empty_prompt": "이전 회차 정보는 없습니다. 바이블의 회차 구성을 따르세요."}
+      ]
+    },
+    {
+      "id": "review",
+      "order": 4,
+      "title": "4. 재미·독창성 검토",
+      "target": "claude",
+      "file": "steps/04_review.md",
+      "description": "대본을 재미·독창성 기준으로 채점하고 고친 버전을 받습니다. 영상 작업 전에 하는 것을 권장합니다.",
+      "inputs": [
+        {"id": "episode_script", "label": "3단계 결과 (회차 대본)", "optional": false}
+      ]
+    },
+    {
+      "id": "veo",
+      "order": 5,
+      "title": "5. Veo 컷 프롬프트",
+      "target": "claude",
+      "file": "steps/05_veo_shots.md",
+      "description": "확정된 대본을 Veo에 바로 붙여넣을 수 있는 8초 컷 프롬프트 목록으로 바꿉니다. 결과의 각 컷을 Veo에 하나씩 넣으세요.",
+      "inputs": [
+        {"id": "character_dna", "label": "2단계의 캐릭터 DNA 블록", "optional": false},
+        {"id": "final_script", "label": "확정 대본 (3단계 또는 4단계 수정본)", "optional": false}
+      ]
+    }
+  ],
+  "master": {
+    "id": "master",
+    "title": "올인원 마스터 프롬프트",
+    "target": "claude",
+    "file": "master.md",
+    "description": "한 번 붙여넣으면 Claude가 0~5단계를 대화로 진행합니다. 단계별로 다듬고 싶다면 단계별 프롬프트를 쓰세요."
+  }
+}
