@@ -5,6 +5,12 @@ fun interface TemplateSource {
     fun read(path: String): String
 }
 
+/** 한 번 읽은 템플릿은 메모리에 두고 다시 읽지 않습니다 (Android에서 키 입력마다 자산 파일을 읽지 않도록). */
+fun TemplateSource.cached(): TemplateSource {
+    val cache = java.util.concurrent.ConcurrentHashMap<String, String>()
+    return TemplateSource { path -> cache.getOrPut(path) { this@cached.read(path) } }
+}
+
 class RenderError(message: String) : IllegalArgumentException(message)
 
 /**

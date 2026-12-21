@@ -43,13 +43,29 @@ def _variable_text(var: dict, value) -> str:
                 return opt["prompt"]
         raise RenderError(f"'{var['id']}'에 없는 옵션입니다: {value}")
     if kind == "number":
-        num = int(value)
+        num = _to_int(value, var["id"])
         lo, hi = var.get("min"), var.get("max")
         if (lo is not None and num < lo) or (hi is not None and num > hi):
             raise RenderError(f"'{var['id']}' 값은 {lo}~{hi} 사이여야 합니다: {num}")
         return str(num)
     text = str(value or "").strip()
     return text if text else var.get("empty_prompt", "")
+
+
+def _to_int(value, name: str) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        raise RenderError(f"'{name}' 값이 숫자가 아닙니다: {value}") from None
+
+
+def _template_file(templates_dir: Path, key: str) -> Path:
+    """include 경로가 templates 폴더 밖을 가리키지 않는지 확인합니다."""
+    base = templates_dir.resolve()
+    path = (templates_dir / key).resolve()
+    if path != base and base not in path.parents:
+        raise RenderError(f"templates 폴더 밖의 파일은 include할 수 없습니다: {key}")
+    return path
 
 
 def find_step(manifest: dict, step_id: str) -> dict:
@@ -71,7 +87,8 @@ def render(step_id: str, values: dict | None = None, inputs: dict | None = None,
     variables = {v["id"]: v for v in manifest["variables"]}
     step_inputs = {i["id"]: i for i in step.get("inputs", [])}
 
-    if "episode_no" in merged and "episodes" in merged and int(merged["episode_no"]) > int(merged["episodes"]):
+    if "episode_no" in merged and "episodes" in merged and \
+            _to_int(merged["episode_no"], "episode_no") > _to_int(merged["episodes"], "episodes"):
         raise RenderError("이번 회차가 총 회차 수보다 큽니다.")
 
     def replace(match: re.Match, depth: int) -> str:
@@ -79,7 +96,7 @@ def render(step_id: str, values: dict | None = None, inputs: dict | None = None,
         if kind == "include":
             if depth > 5:
                 raise RenderError("include가 너무 깊게 중첩되었습니다.")
-            text = (templates_dir / key).read_text(encoding="utf-8").strip()
+            text = _template_file(templates_dir, key).read_text(encoding="utf-8").strip()
             return PLACEHOLDER.sub(lambda m: replace(m, depth + 1), text)
         if kind == "input":
             spec = step_inputs.get(key)
@@ -138,7 +155,7 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("단계 아이디를 주거나 --all을 쓰세요.")
         sys.stdout.write(render(args.step, values, inputs))
         return 0
-    except RenderError as exc:
+    except (RenderError, OSError) as exc:
         print(f"오류: {exc}", file=sys.stderr)
         return 1
 

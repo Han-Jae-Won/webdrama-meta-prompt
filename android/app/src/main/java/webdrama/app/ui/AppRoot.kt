@@ -56,6 +56,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -91,6 +92,15 @@ private fun MainScaffold(vm: MainViewModel) {
     var menuOpen by remember { mutableStateOf(false) }
     var confirmNew by remember { mutableStateOf(false) }
     val context = LocalContext.current
+
+    // 자동 저장본을 못 읽었거나 저장에 실패했을 때 한 번 알림
+    val notice = vm.notice
+    LaunchedEffect(notice) {
+        if (notice != null) {
+            Toast.makeText(context, notice, Toast.LENGTH_LONG).show()
+            vm.clearNotice()
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -303,10 +313,18 @@ private fun VeoScreen(vm: MainViewModel, modifier: Modifier) {
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
         )
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(if (shots.isEmpty()) "" else "완료 ${vm.doneShots.size} / ${shots.size}컷", Modifier.weight(1f))
+            Text(if (shots.isEmpty()) "" else "완료 ${vm.doneCount} / ${shots.size}컷", Modifier.weight(1f))
             Button(onClick = {
                 if (vm.splitShots() == 0) toast(context, "'### SHOT 1' 같은 컷 머리줄을 찾지 못했습니다.")
             }) { Text("컷 나누기") }
+        }
+        if (vm.shotsStale) {
+            Text("원문이 바뀌었습니다. [컷 나누기]를 다시 눌러야 새 컷을 복사할 수 있습니다.",
+                color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        }
+        if (vm.shotProblems.isNotEmpty()) {
+            Text("확인해 주세요: " + vm.shotProblems.take(3).joinToString(" · "),
+                color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodySmall)
         }
 
         val current = shots.getOrNull(vm.shotIndex)
@@ -320,10 +338,10 @@ private fun VeoScreen(vm: MainViewModel, modifier: Modifier) {
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = {
                     vm.takeShot(advance = false)?.let { clipboard.setText(AnnotatedString(it.prompt)); toast(context, "${it.title} 복사") }
-                }) { Text("이 컷 복사") }
+                }, enabled = !vm.shotsStale) { Text("이 컷 복사") }
                 Button(onClick = {
                     vm.takeShot(advance = true)?.let { clipboard.setText(AnnotatedString(it.prompt)); toast(context, "${it.title} 복사, Veo에 붙여넣으세요") }
-                }, modifier = Modifier.weight(1f)) { Text("복사하고 다음 컷") }
+                }, enabled = !vm.shotsStale, modifier = Modifier.weight(1f)) { Text("복사하고 다음 컷") }
             }
         }
 
@@ -333,7 +351,7 @@ private fun VeoScreen(vm: MainViewModel, modifier: Modifier) {
                     Modifier.fillMaxWidth().clickable { vm.shotIndex = i }.padding(vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Checkbox(checked = i in vm.doneShots, onCheckedChange = { vm.toggleDone(i) })
+                    Checkbox(checked = shot.number in vm.doneNumbers, onCheckedChange = { vm.toggleDone(shot.number) })
                     Text(
                         shot.title,
                         color = if (i == vm.shotIndex) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,

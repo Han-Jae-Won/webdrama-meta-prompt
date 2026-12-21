@@ -85,4 +85,63 @@ class EngineTest {
         assertEquals(s, Session.fromJson(s.toJson()))
         assertFailsWith<IllegalArgumentException> { Session.fromJson("[]") }
     }
+
+    @Test
+    fun splitsShotsLikePythonForEverySample() {
+        val cases = Json.parseToJsonElement(File(parityDir, "shots.json").readText()) as JsonArray
+        for (case in cases) {
+            val obj = case.jsonObject
+            val name = obj["name"]!!.jsonPrimitive.content
+            val shots = ShotSplitter.split(obj["text"]!!.jsonPrimitive.content)
+            val expected = obj["shots"] as JsonArray
+            assertEquals(expected.size, shots.size, "$name: 컷 수")
+            for ((i, e) in expected.withIndex()) {
+                val o = e.jsonObject
+                assertEquals(o["number"]!!.jsonPrimitive.content.toInt(), shots[i].number, "$name #$i number")
+                assertEquals(o["title"]!!.jsonPrimitive.content, shots[i].title, "$name #$i title")
+                assertEquals(o["body"]!!.jsonPrimitive.content, shots[i].body, "$name #$i body")
+                assertEquals(o["prompt"]!!.jsonPrimitive.content, shots[i].prompt, "$name #$i prompt")
+            }
+            val problems = (obj["problems"] as JsonArray).map { it.jsonPrimitive.content }
+            assertEquals(problems, ShotSplitter.numberingProblems(shots), "$name: 번호 경고")
+        }
+        assertTrue(cases.size >= 8)
+    }
+
+    @Test
+    fun summaryLinesAfterShotListAreNotShots() {
+        // 리뷰 H1 재현: 편집 노트의 'SHOT 3~5' 줄이 가짜 컷을 만들고 표 행이 2번 컷에 섞이던 문제
+        val text = "### SHOT 1 — S#1 (8s)\nAction: walk\nAvoid: x\n\n### SHOT 2 — S#1 (8s)\nAction: run\nAvoid: y\n\n| 컷 | 길이 |\nSHOT 3~5 요약: 카페 장면"
+        val shots = ShotSplitter.split(text)
+        assertEquals(listOf(1, 2), shots.map { it.number })
+        assertFalse("|" in shots[1].body)
+        assertEquals("Action: run\nAvoid: y", shots[1].prompt)
+    }
+
+    @Test
+    fun sessionSkipsNullsAndKeepsDoneShots() {
+        val s = Session.fromJson("""{"values": {"genre": null, "episodes": 8, "flag": true, "x": [1]}, "inputs": {"trend_report": null, "a": "A"}, "veo_output": null, "done_shots": [3, 1, "2", 3]}""")
+        assertEquals(mapOf("episodes" to "8"), s.values)
+        assertEquals(mapOf("a" to "A"), s.inputs)
+        assertEquals("", s.veoOutput)
+        assertEquals(listOf(1, 3), s.doneShots)
+        assertEquals(s, Session.fromJson(s.toJson()))
+        assertEquals(emptyMap(), Session.fromJson("""{"values": {}}""").inputs)
+        assertFailsWith<IllegalArgumentException> { Session.fromJson("""{"values": 5}""") }
+        assertFailsWith<IllegalArgumentException> { Session.fromJson("""{"values": {}, "inputs": "x"}""") }
+        // 값이 비어 있어도 'values' 키가 남아야 데스크톱 앱이 읽을 수 있음
+        assertTrue("\"values\"" in Session().toJson())
+    }
+
+    @Test
+    fun cachedSourceReadsEachFileOnce() {
+        val reads = mutableMapOf<String, Int>()
+        val source = TemplateSource { path ->
+            reads[path] = (reads[path] ?: 0) + 1
+            File(repoRoot, "templates/$path").readText()
+        }.cached()
+        val r = Renderer(source)
+        repeat(3) { r.render("veo") }
+        assertTrue(reads.values.all { it == 1 }, reads.toString())
+    }
 }

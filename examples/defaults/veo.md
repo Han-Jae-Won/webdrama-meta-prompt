@@ -43,7 +43,10 @@ Avoid: face distortion, morphing, extra fingers or limbs, background shifting, f
 - Vary shot sizes for rhythm (wide → medium → close-up), and put close-ups on key reactions and reveals.
 - Where the script marks `(편집 자막: ...)`, do not draw the text; add a note `EDIT: add caption "..."` after the shot.
 
-After the list, add:
+After the last shot, write this line on its own so the shot list can be split automatically:
+=== END OF SHOTS ===
+
+Then add:
 1. A table: shot number, scene, seconds, characters, dialogue yes/no
 2. Total shot count and total seconds
 3. A short "editing notes" list (where to add music, captions, transitions)

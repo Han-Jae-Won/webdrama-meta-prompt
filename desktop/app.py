@@ -214,7 +214,11 @@ class PromptTab(QWidget):
         path, _ = QFileDialog.getSaveFileName(self, "프롬프트 저장", f"{step['id']}.md",
                                               "Markdown (*.md);;텍스트 (*.txt)")
         if path:
-            Path(path).write_text(self.preview.toPlainText(), encoding="utf-8")
+            try:
+                core.atomic_write_text(Path(path), self.preview.toPlainText())
+            except OSError as exc:
+                QMessageBox.warning(self, APP_TITLE, f"프롬프트를 저장하지 못했습니다.\n{path}\n{exc}")
+                return
             self.win.statusBar().showMessage(f"저장했습니다: {path}", 4000)
 
 
@@ -225,6 +229,7 @@ class VeoTab(QWidget):
         super().__init__()
         self.win = window
         self.shots: list[core.Shot] = []
+        self._split_text = ""  # 지금 컷 목록을 만든 원문 (원문이 바뀌면 컷 목록은 '오래됨')
 
         self.source = QPlainTextEdit()
         self.source.setPlaceholderText(
@@ -233,14 +238,24 @@ class VeoTab(QWidget):
         split_btn = QPushButton("컷 나누기")
         split_btn.clicked.connect(self.split)
 
+        self.stale = QLabel("원문이 바뀌었습니다. [컷 나누기]를 다시 눌러야 새 컷을 복사할 수 있습니다.")
+        self.stale.setStyleSheet("color: #b00020;")
+        self.stale.setWordWrap(True)
+        self.stale.hide()
+        self.warning = QLabel()
+        self.warning.setStyleSheet("color: #a15c00;")
+        self.warning.setWordWrap(True)
+        self.warning.hide()
+
         self.list = QListWidget()
         self.list.currentRowChanged.connect(self._show)
+        self.list.itemChanged.connect(self._on_check)
         self.detail = QPlainTextEdit()
         self.detail.setReadOnly(True)
         self.progress = QLabel()
-        copy_btn = QPushButton("이 컷 복사")
+        self.copy_btn = copy_btn = QPushButton("이 컷 복사")
         copy_btn.clicked.connect(lambda: self.copy_current(advance=False))
-        next_btn = QPushButton("복사하고 다음 컷으로")
+        self.next_btn = next_btn = QPushButton("복사하고 다음 컷으로")
         next_btn.setDefault(True)
         next_btn.clicked.connect(lambda: self.copy_current(advance=True))
 
@@ -250,9 +265,10 @@ class VeoTab(QWidget):
         tl.addWidget(QLabel("Claude가 준 Veo 컷 목록"))
         tl.addWidget(self.source, 1)
         row = QHBoxLayout()
-        row.addStretch()
+        row.addWidget(self.stale, 1)
         row.addWidget(split_btn)
         tl.addLayout(row)
+        tl.addWidget(self.warning)
 
         bottom = QWidget()
         bl = QHBoxLayout(bottom)
@@ -278,28 +294,59 @@ class VeoTab(QWidget):
     def _on_source(self) -> None:
         self.win.session.veo_output = self.source.toPlainText()
         self.win.mark_dirty()
+        self._update_stale()
+
+    def is_stale(self) -> bool:
+        return bool(self.shots) and self.source.toPlainText() != self._split_text
+
+    def _update_stale(self) -> None:
+        stale = self.is_stale()
+        self.stale.setVisible(stale)
+        self.copy_btn.setEnabled(bool(self.shots) and not stale)
+        self.next_btn.setEnabled(bool(self.shots) and not stale)
 
     def load_from_session(self) -> None:
         self.source.blockSignals(True)
         self.source.setPlainText(self.win.session.veo_output)
         self.source.blockSignals(False)
+        self._split_text = self.win.session.veo_output
         self.split(quiet=True)
 
     def split(self, quiet: bool = False) -> None:
-        self.shots = split_shots(self.source.toPlainText())
+        text = self.source.toPlainText()
+        if text != self._split_text:
+            # 다른 원문으로 새로 나누면 예전 완료 표시는 지웁니다
+            self.win.session.done_shots = []
+            self.win.mark_dirty()
+        self._split_text = text
+        self.shots = split_shots(text)
+        done = set(self.win.session.done_shots)
+        self.list.blockSignals(True)
         self.list.clear()
         for shot in self.shots:
             item = QListWidgetItem(shot.title)
             item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
-            item.setCheckState(Qt.Unchecked)
+            item.setCheckState(Qt.Checked if shot.number in done else Qt.Unchecked)
             self.list.addItem(item)
+        self.list.blockSignals(False)
+        problems = core.numbering_problems(self.shots)
+        self.warning.setText("확인해 주세요: " + " · ".join(problems[:3]) if problems else "")
+        self.warning.setVisible(bool(problems))
         if self.shots:
             self.list.setCurrentRow(0)
         else:
             self.detail.clear()
-            if not quiet and self.source.toPlainText().strip():
+            if not quiet and text.strip():
                 QMessageBox.information(self, APP_TITLE,
                                         "'### SHOT 1' 같은 컷 머리줄을 찾지 못했습니다. Claude의 답을 그대로 붙여넣었는지 확인해 주세요.")
+        self._update_progress()
+        self._update_stale()
+
+    def _on_check(self, _item: QListWidgetItem) -> None:
+        self.win.session.done_shots = sorted({
+            self.shots[i].number for i in range(self.list.count())
+            if i < len(self.shots) and self.list.item(i).checkState() == Qt.Checked})
+        self.win.mark_dirty()
         self._update_progress()
 
     def _show(self, row: int) -> None:
@@ -314,9 +361,11 @@ class VeoTab(QWidget):
         row = self.list.currentRow()
         if not (0 <= row < len(self.shots)):
             return
+        if self.is_stale():
+            self.win.statusBar().showMessage("원문이 바뀌었습니다. [컷 나누기]를 다시 눌러 주세요.", 4000)
+            return
         QGuiApplication.clipboard().setText(shot_prompt(self.shots[row]))
-        self.list.item(row).setCheckState(Qt.Checked)
-        self._update_progress()
+        self.list.item(row).setCheckState(Qt.Checked)  # itemChanged → 세션에 완료 컷 저장
         self.win.statusBar().showMessage(f"{self.shots[row].title} 복사했습니다. Veo에 붙여넣으세요.", 4000)
         if advance and row + 1 < len(self.shots):
             self.list.setCurrentRow(row + 1)
@@ -331,6 +380,7 @@ class MainWindow(QMainWindow):
         self.session = Session(values=render.default_values(self.manifest))
         self.current_file: Path | None = None
         self._autosave = QTimer(self, singleShot=True, interval=1500, timeout=self._write_autosave)
+        self._autosave_failed = False
 
         self.form = ConditionForm(self.manifest, self._on_values)
         form_scroll = QScrollArea()
@@ -355,12 +405,35 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(splitter)
         self._build_menu()
 
-        start = session_path or (core.autosave_path() if core.autosave_path().exists() else None)
-        if start:
-            self.open_session(start, quiet=start != session_path)
+        self.statusBar().showMessage("조건을 고르고 단계를 선택한 뒤 [프롬프트 복사]를 누르세요.")
+        if session_path:
+            self.open_session(session_path, startup=True)
+        elif core.autosave_path().exists():
+            self._load_autosave()
         else:
             self._apply_session()
-        self.statusBar().showMessage("조건을 고르고 단계를 선택한 뒤 [프롬프트 복사]를 누르세요.")
+
+    def _notify(self, text: str) -> None:
+        """창을 막지 않는 경고 상자 (시작 중에도 띄울 수 있음)."""
+        box = QMessageBox(QMessageBox.Warning, APP_TITLE, text, QMessageBox.Ok, self)
+        box.setAttribute(Qt.WA_DeleteOnClose)
+        box.open()
+
+    def _load_autosave(self) -> None:
+        path = core.autosave_path()
+        try:
+            self.session = Session.load(path)
+        except (OSError, ValueError, TypeError) as exc:
+            # 깨진 자동 저장본을 그대로 두면 다음 저장이 덮어써 복구할 수 없게 되므로 따로 보관
+            self.session = Session(values=render.default_values(self.manifest))
+            try:
+                kept = core.quarantine_broken(path)
+            except OSError:
+                self._notify(f"자동 저장본을 읽지 못했습니다.\n{path}\n{exc}\n\n"
+                             "새 작업으로 시작합니다. 자동 저장이 이 파일을 덮어쓸 수 있으니 필요하면 먼저 복사해 두세요.")
+            else:
+                self._notify(f"자동 저장본을 읽지 못해 따로 보관했습니다.\n{kept}\n\n새 작업으로 시작합니다.")
+        self._apply_session()
 
     def _build_menu(self) -> None:
         menu = self.menuBar().addMenu("파일")
@@ -392,8 +465,14 @@ class MainWindow(QMainWindow):
     def _write_autosave(self) -> None:
         try:
             self.session.save(core.autosave_path())
-        except OSError:
-            pass
+        except OSError as exc:
+            if not self._autosave_failed:  # 한 번만 알림
+                self.statusBar().showMessage(f"자동 저장에 실패했습니다: {exc}")
+            self._autosave_failed = True
+        else:
+            if self._autosave_failed:
+                self.statusBar().showMessage("자동 저장이 다시 정상입니다.", 4000)
+            self._autosave_failed = False
 
     def new_session(self) -> None:
         if QMessageBox.question(self, APP_TITLE, "지금 내용을 지우고 새로 시작할까요? (자동 저장본도 새 작업으로 바뀝니다)") \
@@ -404,21 +483,27 @@ class MainWindow(QMainWindow):
         self._apply_session()
         self.mark_dirty()
 
-    def open_session(self, path: Path | None = None, quiet: bool = False) -> None:
+    def open_session(self, path: Path | None = None, startup: bool = False) -> None:
         if path is None:
             name, _ = QFileDialog.getOpenFileName(self, "작업 열기", "", "작업 파일 (*.json)")
             if not name:
                 return
             path = Path(name)
         try:
-            self.session = Session.load(path)
-        except (OSError, ValueError) as exc:
-            if not quiet:
-                QMessageBox.warning(self, APP_TITLE, f"작업 파일을 열 수 없습니다.\n{exc}")
-            self.session = Session(values=render.default_values(self.manifest))
-        else:
-            if path != core.autosave_path():
-                self.current_file = path
+            session = Session.load(path)
+        except (OSError, ValueError, TypeError) as exc:
+            msg = f"작업 파일을 열 수 없습니다.\n{path}\n{exc}"
+            if startup:
+                # 시작할 때 연 파일이 깨졌으면 새 작업으로 시작 (그 파일은 건드리지 않음)
+                self._notify(msg)
+                self._apply_session()
+            else:
+                # 지금 작업은 그대로 둡니다 (저장하면 이전 파일이 기본값으로 덮어써지지 않도록)
+                QMessageBox.warning(self, APP_TITLE, msg)
+            return
+        self.session = session
+        if path != core.autosave_path():
+            self.current_file = path
         self._apply_session()
 
     def save_session(self, ask: bool = False) -> None:
@@ -427,7 +512,11 @@ class MainWindow(QMainWindow):
             if not name:
                 return
             self.current_file = Path(name)
-        self.session.save(self.current_file)
+        try:
+            self.session.save(self.current_file)
+        except OSError as exc:
+            QMessageBox.warning(self, APP_TITLE, f"작업을 저장하지 못했습니다.\n{self.current_file}\n{exc}")
+            return
         self.statusBar().showMessage(f"저장했습니다: {self.current_file}", 4000)
 
     def closeEvent(self, event) -> None:  # noqa: N802 (Qt 이름 규칙)

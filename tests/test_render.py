@@ -54,3 +54,19 @@ def test_invalid_values_raise():
         render.render("concept", {"genre": "nope"})
     with pytest.raises(render.RenderError):
         render.render("script", {"episodes": 3, "episode_no": 5})
+
+
+def test_cli_reports_bad_input_without_traceback(tmp_path, capsys):
+    assert render.main(["concept", "--set", "episodes=abc"]) == 1
+    assert render.main(["concept", "--set", "episode_no=x"]) == 1
+    assert render.main(["concept", "--input", f"trend_report={tmp_path / 'missing.txt'}"]) == 1
+    err = capsys.readouterr().err
+    assert "Traceback" not in err and err.count("오류:") == 3
+
+
+def test_include_outside_templates_is_rejected(tmp_path):
+    (tmp_path / "templates").mkdir()
+    (tmp_path / "secret.md").write_text("secret", encoding="utf-8")
+    with pytest.raises(render.RenderError):
+        render._template_file(tmp_path / "templates", "../secret.md")
+    assert render._template_file(render.TEMPLATES_DIR, "partials/veo_rules.md").exists()

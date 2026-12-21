@@ -1,0 +1,145 @@
+[
+  {
+    "name": "normal",
+    "text": "Here are the shots.\n\n```\n### SHOT 1 — S#1 (8s)\nShot: close-up\nAction: Minji stares.\nAvoid: face distortion\n```\n\n```\n### SHOT 2 — S#1 (8s)\nShot: medium\nAvoid: morphing\nEDIT: add caption \"3일 전\"\n```\n\n| Shot | Scene |\n|---|---|\n| 1 | S#1 |\n\nTotal shots: 2\n",
+    "shots": [
+      {
+        "number": 1,
+        "title": "SHOT 1 — S#1 (8s)",
+        "body": "Shot: close-up\nAction: Minji stares.\nAvoid: face distortion",
+        "prompt": "Shot: close-up\nAction: Minji stares.\nAvoid: face distortion"
+      },
+      {
+        "number": 2,
+        "title": "SHOT 2 — S#1 (8s)",
+        "body": "Shot: medium\nAvoid: morphing\nEDIT: add caption \"3일 전\"",
+        "prompt": "Shot: medium\nAvoid: morphing"
+      }
+    ],
+    "problems": []
+  },
+  {
+    "name": "bold_headers",
+    "text": "**SHOT 7 — S#3 (8s)**\nShot: wide\nAvoid: x\n\n### **SHOT 8 — S#3 (8s)**\nShot: close\nAvoid: y\n",
+    "shots": [
+      {
+        "number": 7,
+        "title": "SHOT 7 — S#3 (8s)",
+        "body": "Shot: wide\nAvoid: x",
+        "prompt": "Shot: wide\nAvoid: x"
+      },
+      {
+        "number": 8,
+        "title": "SHOT 8 — S#3 (8s)",
+        "body": "Shot: close\nAvoid: y",
+        "prompt": "Shot: close\nAvoid: y"
+      }
+    ],
+    "problems": []
+  },
+  {
+    "name": "summary_after_list",
+    "text": "### SHOT 1 — S#1 (8s)\nAction: walk\nAvoid: x\n\n### SHOT 2 — S#1 (8s)\nAction: run\nAvoid: y\n\n| 컷 | 길이 |\nSHOT 3~5 요약: 카페 장면\n**SHOT 3–5** 음악 페이드인\n- SHOT 2: 자막\n### SHOT 4-6 전환\n",
+    "shots": [
+      {
+        "number": 1,
+        "title": "SHOT 1 — S#1 (8s)",
+        "body": "Action: walk\nAvoid: x",
+        "prompt": "Action: walk\nAvoid: x"
+      },
+      {
+        "number": 2,
+        "title": "SHOT 2 — S#1 (8s)",
+        "body": "Action: run\nAvoid: y",
+        "prompt": "Action: run\nAvoid: y"
+      }
+    ],
+    "problems": []
+  },
+  {
+    "name": "end_marker",
+    "text": "### SHOT 1 — S#1 (8s)\nAction: walk\nAvoid: x\n=== END OF SHOTS ===\n### SHOT 9 — fake\nAvoid: z\n",
+    "shots": [
+      {
+        "number": 1,
+        "title": "SHOT 1 — S#1 (8s)",
+        "body": "Action: walk\nAvoid: x",
+        "prompt": "Action: walk\nAvoid: x"
+      }
+    ],
+    "problems": []
+  },
+  {
+    "name": "crlf_and_colon",
+    "text": "### SHOT 1: S#1 (8s)\r\nShot: wide\r\nAvoid: x\r\n\r\n## shot 2 (8s)\rShot: close\rAvoid: y\r\n",
+    "shots": [
+      {
+        "number": 1,
+        "title": "SHOT 1: S#1 (8s)",
+        "body": "Shot: wide\nAvoid: x",
+        "prompt": "Shot: wide\nAvoid: x"
+      },
+      {
+        "number": 2,
+        "title": "shot 2 (8s)",
+        "body": "Shot: close\nAvoid: y",
+        "prompt": "Shot: close\nAvoid: y"
+      }
+    ],
+    "problems": []
+  },
+  {
+    "name": "numbering",
+    "text": "### SHOT 1\nAvoid: a\n### SHOT 3\nAvoid: b\n### SHOT 3\nAvoid: c\n### SHOT 2\nAvoid: d\n",
+    "shots": [
+      {
+        "number": 1,
+        "title": "SHOT 1",
+        "body": "Avoid: a",
+        "prompt": "Avoid: a"
+      },
+      {
+        "number": 3,
+        "title": "SHOT 3",
+        "body": "Avoid: b",
+        "prompt": "Avoid: b"
+      },
+      {
+        "number": 3,
+        "title": "SHOT 3",
+        "body": "Avoid: c",
+        "prompt": "Avoid: c"
+      },
+      {
+        "number": 2,
+        "title": "SHOT 2",
+        "body": "Avoid: d",
+        "prompt": "Avoid: d"
+      }
+    ],
+    "problems": [
+      "컷 번호가 중복됩니다: 3",
+      "컷 번호가 건너뜁니다: 1 다음 3",
+      "컷 번호가 거꾸로 갑니다: 3 다음 2"
+    ]
+  },
+  {
+    "name": "no_avoid_and_unicode",
+    "text": "intro\n### SHOT 1 — S#1\nAction: 　full-width space\n### SHOT １ — not ascii\nAction: x\n",
+    "shots": [
+      {
+        "number": 1,
+        "title": "SHOT 1 — S#1",
+        "body": "Action: 　full-width space\n### SHOT １ — not ascii\nAction: x",
+        "prompt": "Action: 　full-width space\n### SHOT １ — not ascii\nAction: x"
+      }
+    ],
+    "problems": []
+  },
+  {
+    "name": "empty",
+    "text": "",
+    "shots": [],
+    "problems": []
+  }
+]
