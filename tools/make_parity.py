@@ -16,10 +16,12 @@ OUT = Path(__file__).resolve().parent.parent / "android/engine/src/test/resource
 CASES = [
     {"name": "defaults", "values": {}, "inputs": {}},
     {"name": "custom", "values": {"genre": "thriller", "target": "30s", "tone": "dark", "aspect": "9:16",
-                                   "episodes": "12", "episode_no": "3", "trope": "revenge", "twist": "pov",
+                                   "episodes": "12", "episode_no": "3", "trope": "revenge", "twist": "pov", "job": "funeral",
                                    "idea": "  야간 편의점 알바생이 CCTV로 본 것  ", "veo_dialogue_lang": "en"},
      "inputs": {"trend_report": "트렌드 A\n트렌드 B", "chosen_concept": "기획안 2번", "series_bible": "바이블",
-                "prev_episode": "", "episode_script": "대본", "character_dna": "[MINJI] ...", "final_script": "최종"}},
+                "prev_episode": "", "episode_script": "대본", "character_dna": "[MINJI] ...", "final_script": "최종",
+                "concept_options": "A안\nB안\nC안", "hook_result": "B안 승", "next_direction": "훅을 더 세게",
+                "retention_notes": "0:25에 40% 이탈", "viewer_comments": "댓글 1\n댓글 2"}},
 ]
 
 
@@ -36,6 +38,8 @@ SHOT_CASES = [
     {"name": "crlf_and_colon", "text": "### SHOT 1: S#1 (8s)\r\nShot: wide\r\nAvoid: x\r\n\r\n## shot 2 (8s)\rShot: close\rAvoid: y\r\n"},
     {"name": "numbering", "text": "### SHOT 1\nAvoid: a\n### SHOT 3\nAvoid: b\n### SHOT 3\nAvoid: c\n### SHOT 2\nAvoid: d\n"},
     {"name": "no_avoid_and_unicode", "text": "intro\n### SHOT 1 — S#1\nAction: \u3000full-width space\n### SHOT １ — not ascii\nAction: x\n"},
+    {"name": "hook_and_teaser_labels", "text": "### SHOT 4 — A안 4/4 (8s)\nShot: wide\nAvoid: x\n\n### SHOT 5 — B안 1/4 (8s)\nShot: close\n"
+                                               "Avoid: y\n=== END OF SHOTS ===\n| A안 | |\n"},
     {"name": "empty", "text": ""},
 ]
 

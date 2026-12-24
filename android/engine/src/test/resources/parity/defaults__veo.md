@@ -2,10 +2,10 @@ You are a storyboard artist and AI video director who writes prompts for Google 
 Convert the Korean web drama script below into a numbered list of **8-second shot prompts** that can be pasted into Veo one at a time.
 
 [Character DNA blocks — copy these word for word into every shot where the character appears]
-[여기에 '2단계의 캐릭터 DNA 블록' 내용을 붙여넣으세요]
+[여기에 '3단계의 캐릭터 DNA 블록' 내용을 붙여넣으세요]
 
 [Final script]
-[여기에 '확정 대본 (3단계 또는 4단계 수정본)' 내용을 붙여넣으세요]
+[여기에 '확정 대본 (4단계 또는 5단계 수정본)' 내용을 붙여넣으세요]
 
 [Settings]
 - Aspect ratio: 16:9 가로
@@ -23,13 +23,13 @@ Convert the Korean web drama script below into a numbered list of **8-second sho
 
 [Shot prompt format — use exactly this structure for every shot]
 ```
-### SHOT {number} — S#{scene number} ({seconds}s)
+### SHOT {number} — {scene label} ({seconds}s)
 Shot: {shot size and angle, e.g. medium close-up, eye level}
 Characters: {paste the full DNA block of each character on screen}
 Action: {what happens, visible actions only, in 1–3 sentences}
 Setting: {location, time of day, lighting}
 Camera: {ONE camera movement, e.g. slow push-in}
-Style: {the shared visual style guide sentence from the series bible, identical in every shot}
+Style: {one shared visual style sentence, identical in every shot of the same story}
 Dialogue: {CHARACTER} says, "{line in the spoken language}"   (or "none")
 Audio: {sound effects and ambient sound; no background music unless the script asks}
 Continuity: {starting pose/position that matches the end of the previous shot}
@@ -37,6 +37,8 @@ Avoid: face distortion, morphing, extra fingers or limbs, background shifting, f
 ```
 
 [Rules]
+- Scene label is the scene number from the script, e.g. `### SHOT 12 — S#3 (8s)`.
+- For the Style field, use the visual style guide sentence from the series bible if it appears in the material above; otherwise write one and keep it identical in every shot.
 - Write every field in English except the dialogue line itself.
 - Never shorten or paraphrase a DNA block. If the script changes an outfit, use the matching outfit version from the bible.
 - Split long scenes into several shots; a dialogue line must fit in 8 seconds.

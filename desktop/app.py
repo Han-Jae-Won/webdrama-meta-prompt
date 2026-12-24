@@ -99,7 +99,7 @@ class PromptTab(QWidget):
         self._input_edits: dict[str, QPlainTextEdit] = {}
 
         self.steps = QListWidget()
-        self.steps.setMaximumWidth(230)
+        self.steps.setFixedWidth(240)
         for step in self.step_list:
             item = QListWidgetItem(step["title"])
             item.setToolTip(step["description"])
@@ -115,9 +115,11 @@ class PromptTab(QWidget):
 
         self.preview = QPlainTextEdit()
         self.preview.setReadOnly(True)
+        self.preview.setMinimumHeight(200)
         self.preview.setFont(QFont("Consolas, Malgun Gothic, monospace", 10))
 
         self.count = QLabel()
+        self.count.setWordWrap(True)
         self.copy_btn = QPushButton("프롬프트 복사")
         self.copy_btn.setDefault(True)
         self.copy_btn.clicked.connect(self.copy_prompt)
@@ -127,8 +129,7 @@ class PromptTab(QWidget):
         self.next_btn.clicked.connect(lambda: self.steps.setCurrentRow(self.steps.currentRow() + 1))
 
         buttons = QHBoxLayout()
-        buttons.addWidget(self.count)
-        buttons.addStretch()
+        buttons.addWidget(self.count, 1)
         buttons.addWidget(save_btn)
         buttons.addWidget(self.copy_btn)
         buttons.addWidget(self.next_btn)
@@ -164,6 +165,7 @@ class PromptTab(QWidget):
         while self.inputs_layout.count():
             w = self.inputs_layout.takeAt(0).widget()
             if w:
+                w.hide()
                 w.deleteLater()
         self._input_edits.clear()
         specs = step.get("inputs", [])
@@ -172,8 +174,8 @@ class PromptTab(QWidget):
             label = spec["label"] + (" (선택)" if spec.get("optional") else "")
             self.inputs_layout.addWidget(QLabel(label))
             edit = QPlainTextEdit()
-            edit.setPlaceholderText("Claude가 준 답을 여기에 붙여넣으세요.")
-            edit.setMinimumHeight(70)
+            edit.setPlaceholderText(spec.get("hint") or "Claude가 준 답을 여기에 붙여넣으세요.")
+            edit.setMinimumHeight(50)
             edit.setPlainText(self.win.session.inputs.get(spec["id"], ""))
             edit.textChanged.connect(lambda sid=spec["id"], e=edit: self._on_input(sid, e))
             self._input_edits[spec["id"]] = edit
@@ -233,7 +235,7 @@ class VeoTab(QWidget):
 
         self.source = QPlainTextEdit()
         self.source.setPlaceholderText(
-            "'5. Veo 컷 프롬프트' 단계에서 Claude가 준 답 전체를 여기에 붙여넣고 [컷 나누기]를 누르세요.")
+            "2단계(훅 비교), 6단계(본편), 7단계(예고 쇼츠)에서 Claude가 준 답 전체를 여기에 붙여넣고 [컷 나누기]를 누르세요.")
         self.source.textChanged.connect(self._on_source)
         split_btn = QPushButton("컷 나누기")
         split_btn.clicked.connect(self.split)
@@ -387,6 +389,20 @@ class MainWindow(QMainWindow):
         form_scroll.setWidgetResizable(True)
         form_box = QGroupBox("작품 조건")
         form_layout = QVBoxLayout(form_box)
+        self.draw_btn = QPushButton("🎲 이야기 뽑기")
+        self.draw_btn.setToolTip("낯선 직업, 트로프, 비트는 방식, 장르를 무작위로 섞습니다. 나머지 조건은 그대로 둡니다.")
+        self.draw_btn.clicked.connect(self.draw_story)
+        self.undo_draw_btn = QPushButton("이전으로")
+        self.undo_draw_btn.setToolTip("뽑기 전 조합으로 되돌립니다.")
+        self.undo_draw_btn.clicked.connect(self.undo_draw)
+        draw_row = QHBoxLayout()
+        draw_row.addWidget(self.draw_btn, 1)
+        draw_row.addWidget(self.undo_draw_btn)
+        self.draw_result = QLabel()
+        self.draw_result.setWordWrap(True)
+        self._draw_history: list[dict] = []
+        form_layout.addLayout(draw_row)
+        form_layout.addWidget(self.draw_result)
         form_layout.addWidget(self.form)
         form_layout.addStretch()
         form_scroll.setWidget(form_box)
@@ -448,13 +464,35 @@ class MainWindow(QMainWindow):
             act.triggered.connect(slot)
             menu.addAction(act)
 
+    def draw_story(self) -> None:
+        values = self.form.values()
+        self._draw_history.append({k: values[k] for k in self.manifest.get("draw", [])})
+        self._set_drawn(core.draw_story(self.manifest, values))
+
+    def undo_draw(self) -> None:
+        if self._draw_history:
+            self._set_drawn(self._draw_history.pop())
+
+    def _set_drawn(self, picked: dict) -> None:
+        self.form.set_values({**self.form.values(), **picked})
+        self._on_values()
+        self._show_drawn(core.story_summary(self.manifest, picked))
+
+    def _show_drawn(self, text: str) -> None:
+        self.draw_result.setText(text)
+        self.draw_result.setVisible(bool(text))
+        self.undo_draw_btn.setEnabled(bool(self._draw_history))
+
     def _apply_session(self) -> None:
+        self._draw_history.clear()
+        self._show_drawn("")
         self.form.set_values(self.session.values)
         self.session.values = self.form.values()
         self.prompt_tab.reload_inputs()
         self.veo_tab.load_from_session()
 
     def _on_values(self) -> None:
+        self._show_drawn("")  # 직접 고친 뒤에는 예전 뽑기 결과를 보여 주지 않음 (되돌리기는 가능)
         self.session.values = self.form.values()
         self.mark_dirty()
         self.prompt_tab.refresh()

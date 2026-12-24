@@ -17,6 +17,7 @@ import webdrama.engine.Session
 import webdrama.engine.Shot
 import webdrama.engine.ShotSplitter
 import webdrama.engine.Step
+import webdrama.engine.StoryDraw
 import webdrama.engine.TemplateSource
 import webdrama.engine.cached
 import java.io.File
@@ -79,8 +80,35 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun value(id: String): String = session.values[id] ?: ""
 
+    /** 방금 뽑은 조합. 조건을 직접 고치면 지웁니다. */
+    var drawn by mutableStateOf("")
+        private set
+
     fun setValue(id: String, value: String) {
+        drawn = ""
         session = session.copy(values = session.values + (id to value))
+        scheduleSave()
+    }
+
+    private var drawHistory by mutableStateOf<List<Map<String, String>>>(emptyList())
+    val canUndoDraw: Boolean get() = drawHistory.isNotEmpty()
+
+    /** 이야기 뽑기: 직업·트로프·비트는 방식·장르만 무작위로 바꾸고 나머지 조건은 그대로 둡니다. */
+    fun drawStory() {
+        drawHistory = drawHistory + renderer.manifest.draw.associateWith { value(it) }
+        setDrawn(StoryDraw.draw(renderer.manifest, session.values))
+    }
+
+    /** 뽑기 전 조합으로 되돌립니다. */
+    fun undoDraw() {
+        val previous = drawHistory.lastOrNull() ?: return
+        drawHistory = drawHistory.dropLast(1)
+        setDrawn(previous)
+    }
+
+    private fun setDrawn(picked: Map<String, String>) {
+        session = session.copy(values = session.values + picked)
+        drawn = StoryDraw.summary(renderer.manifest, picked)
         scheduleSave()
     }
 
@@ -133,6 +161,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         shotProblems = emptyList()
         shotIndex = 0
         stepIndex = 0
+        drawn = ""
+        drawHistory = emptyList()
         scheduleSave()
     }
 

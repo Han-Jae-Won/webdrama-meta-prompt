@@ -6,7 +6,13 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 @Serializable
-data class Option(val value: String, val label: String, val prompt: String)
+data class Option(
+    val value: String,
+    val label: String,
+    val prompt: String,
+    /** false면 이야기 뽑기에 나오지 않음 (자동 추천 등). */
+    val draw: Boolean = true,
+)
 
 @Serializable
 data class Variable(
@@ -29,6 +35,8 @@ data class StepInput(
     val label: String,
     val optional: Boolean = false,
     @kotlinx.serialization.SerialName("empty_prompt") val emptyPrompt: String? = null,
+    /** 입력칸에 보여 줄 안내 문구. */
+    val hint: String? = null,
 )
 
 @Serializable
@@ -49,6 +57,8 @@ data class Manifest(
     val variables: List<Variable>,
     val steps: List<Step>,
     val master: Step,
+    /** 이야기 뽑기가 무작위로 고르는 변수 아이디. */
+    val draw: List<String> = emptyList(),
 ) {
     /** 마스터 프롬프트를 맨 앞에 둔 전체 단계 목록. */
     val allSteps: List<Step> get() = listOf(master) + steps.sortedBy { it.order }

@@ -49,6 +49,16 @@ def test_empty_optional_input_uses_empty_prompt_and_required_shows_hint():
     assert "[여기에 '1단계에서 고른 기획안' 내용을 붙여넣으세요]" in render.render("bible")
 
 
+def test_new_steps_carry_their_rules():
+    for step in ("concept", "master"):
+        assert "[뻔한 답 금지]" in render.render(step)
+    for step in ("hook", "veo", "publish"):  # 앱이 컷을 나눌 수 있는 형식과 끝 표시
+        text = render.render(step)
+        assert "### SHOT {number}" in text and "\n=== END OF SHOTS ===\n" in text
+    assert "장례지도사" in render.render("concept", {"job": "funeral"})
+    assert "지시서 본문" in render.render("script", inputs={"next_direction": "지시서 본문"})
+
+
 def test_invalid_values_raise():
     with pytest.raises(render.RenderError):
         render.render("concept", {"genre": "nope"})

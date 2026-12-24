@@ -133,6 +133,48 @@ def test_quarantine_broken_keeps_the_file(tmp_path):
     assert second.name == "autosave.broken-20261222-093000-1.json"
 
 
+def test_draw_story_avoids_auto_duplicates_and_repeats():
+    import random
+
+    manifest = core.render.load_manifest()
+    current = core.render.default_values(manifest)
+    for seed in range(500):
+        picked = core.draw_story(manifest, current, random.Random(seed))
+        assert list(picked) == ["job", "trope", "twist", "genre"]
+        assert len(set(picked.values())) == 4
+        assert not {"auto", "unusual_world"} & set(picked.values())
+        assert any(current[k] != v for k, v in picked.items())
+        core.render.render("concept", picked)
+        current.update(picked)
+    assert core.story_summary(manifest, {"job": "funeral", "trope": "contract", "twist": "fake_docu", "genre": "romance"}) \
+        == "장례지도사 + 계약 관계 + 형식 실험: 페이크 다큐 + 로맨스"
+
+
+def test_gui_draw_and_undo(tmp_path, monkeypatch):
+    pytest.importorskip("PySide6")
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    monkeypatch.setattr(core, "autosave_path", lambda: tmp_path / "autosave.json")
+    from PySide6.QtWidgets import QApplication
+    import app as desktop_app
+
+    qt = QApplication.instance() or QApplication([])
+    win = desktop_app.MainWindow()
+    win.form._widgets["idea"].setPlainText("내 메모")
+    before = dict(win.session.values)
+    assert not win.undo_draw_btn.isEnabled()
+    win.draw_story()
+    first = dict(win.session.values)
+    assert first["job"] != "auto" and first["idea"] == "내 메모" and first["target"] == before["target"]
+    assert win.draw_result.text() == core.story_summary(win.manifest, first)
+    win.draw_story()
+    win.undo_draw()
+    assert win.session.values == first
+    win.undo_draw()
+    assert win.session.values == before and not win.undo_draw_btn.isEnabled()
+    win.close()
+    qt.processEvents()
+
+
 def test_gui_smoke(tmp_path, monkeypatch):
     pytest.importorskip("PySide6")
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
