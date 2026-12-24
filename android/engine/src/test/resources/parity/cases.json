@@ -15,6 +15,7 @@
       "episode_no": "3",
       "trope": "revenge",
       "twist": "pov",
+      "job": "funeral",
       "idea": "  야간 편의점 알바생이 CCTV로 본 것  ",
       "veo_dialogue_lang": "en"
     },
@@ -25,7 +26,12 @@
       "prev_episode": "",
       "episode_script": "대본",
       "character_dna": "[MINJI] ...",
-      "final_script": "최종"
+      "final_script": "최종",
+      "concept_options": "A안\nB안\nC안",
+      "hook_result": "B안 승",
+      "next_direction": "훅을 더 세게",
+      "retention_notes": "0:25에 40% 이탈",
+      "viewer_comments": "댓글 1\n댓글 2"
     }
   }
 ]

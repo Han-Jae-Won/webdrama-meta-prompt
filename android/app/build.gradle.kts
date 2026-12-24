@@ -12,8 +12,8 @@ android {
         applicationId = "webdrama.metaprompt"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
 
     // 저장소 루트의 templates/ 폴더를 그대로 앱 자산으로 씁니다 (PC 앱과 같은 파일 공유)

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import random
 import re
 import sys
 import tempfile
@@ -43,6 +44,34 @@ def _clean_map(raw, key: str, keep_numbers: bool) -> dict:
         elif isinstance(v, (int, float)) and not isinstance(v, bool):
             out[str(k)] = v if keep_numbers else str(v)
     return out
+
+
+def draw_story(manifest: dict, current: dict | None = None, rng=random) -> dict:
+    """이야기 뽑기: manifest의 "draw"에 적힌 조건들을 무작위로 골라 {변수: 옵션값}으로 돌려줍니다.
+
+    - "draw": false인 옵션(자동 추천 등)은 나오지 않습니다.
+    - 장르 복수극 + 트로프 복수처럼 같은 값이 두 번 나오지 않습니다.
+    - current와 완전히 같은 조합은 나오지 않습니다.
+    Android(Story.kt)도 같은 규칙을 따릅니다.
+    """
+    variables = {v["id"]: v for v in manifest["variables"]}
+    ids = manifest.get("draw", [])
+    current = current or {}
+    while True:
+        picked: dict = {}
+        for vid in ids:
+            pool = [o["value"] for o in variables[vid]["options"]
+                    if o.get("draw", True) and o["value"] not in picked.values()]
+            picked[vid] = rng.choice(pool)
+        if not ids or any(current.get(k) != v for k, v in picked.items()):
+            return picked
+
+
+def story_summary(manifest: dict, values: dict) -> str:
+    """뽑은 조합을 '장례지도사 + 계약 관계 + 형식 실험: 페이크 다큐 + 로맨스'처럼 한 줄로 보여 줍니다."""
+    variables = {v["id"]: v for v in manifest["variables"]}
+    return " + ".join(o["label"] for vid in manifest.get("draw", [])
+                      for o in variables[vid]["options"] if o["value"] == values.get(vid))
 
 
 @dataclass

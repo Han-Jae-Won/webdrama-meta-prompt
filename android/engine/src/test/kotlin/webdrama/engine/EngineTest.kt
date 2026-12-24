@@ -31,7 +31,7 @@ class EngineTest {
                 checked++
             }
         }
-        assertEquals(14, checked)
+        assertEquals(cases.size * renderer.manifest.allSteps.size, checked)
     }
 
     @Test
@@ -39,6 +39,23 @@ class EngineTest {
         for (step in renderer.manifest.allSteps) for (v in renderer.manifest.variables) for (o in v.options) {
             val text = renderer.render(step.id, mapOf(v.id to o.value))
             assertFalse("{{" in text)
+        }
+    }
+
+    @Test
+    fun drawsStoryCombinations() {
+        val m = renderer.manifest
+        assertEquals(listOf("job", "trope", "twist", "genre"), m.draw)
+        var current = m.defaultValues()
+        repeat(500) {
+            val picked = StoryDraw.draw(m, current, kotlin.random.Random(it))
+            assertEquals(m.draw, picked.keys.toList())
+            assertEquals(4, picked.values.toSet().size)
+            assertFalse("auto" in picked.values || "unusual_world" in picked.values)
+            assertTrue(picked.any { (k, v) -> current[k] != v })
+            assertEquals(3, StoryDraw.summary(m, picked).split(" + ").size - 1)
+            renderer.render("concept", picked)
+            current = current + picked
         }
     }
 

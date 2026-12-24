@@ -2,6 +2,7 @@
   "version": 1,
   "name": "웹드라마 메타 프롬프트 생성기",
   "placeholder_syntax": "{{variable_id}} 는 변수 값으로, {{input:input_id}} 는 사용자가 붙여넣은 이전 단계 결과로 바뀝니다.",
+  "draw": ["job", "trope", "twist", "genre"],
   "variables": [
     {
       "id": "genre",
@@ -9,7 +10,7 @@
       "type": "select",
       "default": "auto",
       "options": [
-        {"value": "auto", "label": "자동 추천", "prompt": "장르는 정하지 않았습니다. 최신 트렌드와 독창성을 고려해 가장 승산 있는 장르를 직접 골라 주세요"},
+        {"value": "auto", "label": "자동 추천", "draw": false, "prompt": "장르는 정하지 않았습니다. 최신 트렌드와 독창성을 고려해 가장 승산 있는 장르를 직접 골라 주세요"},
         {"value": "romance", "label": "로맨스", "prompt": "로맨스"},
         {"value": "romcom", "label": "로맨틱 코미디", "prompt": "로맨틱 코미디"},
         {"value": "thriller", "label": "스릴러·범죄", "prompt": "스릴러·범죄"},
@@ -81,7 +82,7 @@
       "type": "select",
       "default": "auto",
       "options": [
-        {"value": "auto", "label": "자동 추천", "prompt": "트로프는 정하지 않았습니다. 장르와 타깃에 맞는 검증된 트로프를 하나 골라 주세요"},
+        {"value": "auto", "label": "자동 추천", "draw": false, "prompt": "트로프는 정하지 않았습니다. 장르와 타깃에 맞는 검증된 트로프를 하나 골라 주세요"},
         {"value": "chaebol", "label": "재벌 로맨스", "prompt": "재벌 로맨스"},
         {"value": "contract", "label": "계약 관계", "prompt": "계약 결혼·계약 연애"},
         {"value": "regression", "label": "회귀·환생", "prompt": "회귀·환생"},
@@ -100,14 +101,46 @@
       "type": "select",
       "default": "auto",
       "options": [
-        {"value": "auto", "label": "자동 추천", "prompt": "비트는 방식은 정하지 않았습니다. 아래 7가지 중 이 이야기를 가장 신선하게 만드는 것을 1~2개 골라 주세요"},
+        {"value": "auto", "label": "자동 추천", "draw": false, "prompt": "비트는 방식은 정하지 않았습니다. 아래 7가지 중 이 이야기를 가장 신선하게 만드는 것을 1~2개 골라 주세요"},
         {"value": "genre_mix", "label": "장르 교배", "prompt": "장르 교배 (예: 가족극 + 미스터리, 로맨스 + 스릴러)"},
         {"value": "moral_dilemma", "label": "도덕적 딜레마 주인공", "prompt": "옳은 선택을 하지 않는 도덕적 딜레마의 주인공"},
         {"value": "pov", "label": "관점 전환", "prompt": "관점 전환 (악역·조연·사물의 시점)"},
         {"value": "inversion", "label": "기대 역전", "prompt": "기대 역전 (강자와 약자, 가해자와 피해자의 뒤집기)"},
-        {"value": "unusual_world", "label": "낯선 직업·공간", "prompt": "낯선 직업·공간 (잘 다뤄지지 않은 직업이나 장소)"},
-        {"value": "format", "label": "형식 실험", "prompt": "형식 실험 (페이크 다큐, 채팅 화면, 1인칭 카메라, 같은 하루 반복 등)"},
+        {"value": "unusual_world", "label": "낯선 직업·공간", "draw": false, "prompt": "낯선 직업·공간 (잘 다뤄지지 않은 직업이나 장소)"},
+        {"value": "format", "label": "형식 실험", "draw": false, "prompt": "형식 실험 (페이크 다큐, 채팅 화면, 1인칭 카메라, 같은 하루 반복 등)"},
+        {"value": "fake_docu", "label": "형식 실험: 페이크 다큐", "prompt": "형식 실험, 페이크 다큐 (실제 다큐 제작진이 따라다니며 찍은 것처럼 인터뷰와 밀착 촬영으로 진행)"},
+        {"value": "first_person", "label": "형식 실험: 1인칭 카메라", "prompt": "형식 실험, 1인칭 카메라 (한 인물의 눈이나 몸에 단 카메라로만 진행)"},
+        {"value": "time_loop", "label": "형식 실험: 같은 하루 반복", "prompt": "형식 실험, 같은 하루 반복 (반복될 때마다 새로운 사실이 드러남)"},
         {"value": "real_issue", "label": "현실 이슈 접목", "prompt": "현실 이슈 접목 (전세 사기, AI 대체, 고령화, 1인 가구 등)"}
+      ]
+    },
+    {
+      "id": "job",
+      "label": "낯선 직업·공간",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        {"value": "auto", "label": "자동 추천", "draw": false, "prompt": "정하지 않았습니다. 이야기에 맞게 정하되, 드라마에서 자주 본 직업(재벌 2세, 의사, 변호사, 형사)은 피해 주세요"},
+        {"value": "funeral", "label": "장례지도사", "prompt": "장례지도사, 장례식장"},
+        {"value": "night_store", "label": "야간 편의점 알바", "prompt": "야간 편의점 알바생, 새벽의 편의점"},
+        {"value": "silver_town", "label": "실버타운 직원", "prompt": "실버타운 직원, 부유한 노인들이 사는 실버타운"},
+        {"value": "lost_found", "label": "지하철 유실물센터 직원", "prompt": "지하철 유실물센터 직원, 주인 없는 물건이 쌓인 창고"},
+        {"value": "special_clean", "label": "특수청소부", "prompt": "특수청소부, 떠난 사람의 집"},
+        {"value": "lighthouse", "label": "등대 관리원", "prompt": "등대 관리원, 외딴섬의 등대"},
+        {"value": "interpreter", "label": "수어 통역사", "prompt": "수어 통역사, 말 대신 손으로 오가는 비밀"},
+        {"value": "wedding_guest", "label": "하객 대행 알바", "prompt": "결혼식 하객 대행 알바, 매주 다른 사람 역할을 하는 예식장"},
+        {"value": "zoo_night", "label": "동물원 야간 사육사", "prompt": "동물원 야간 사육사, 문 닫은 뒤의 동물원"},
+        {"value": "parking", "label": "주차 관제요원", "prompt": "주차 관제요원, CCTV 화면으로 가득한 지하 관제실"},
+        {"value": "bathhouse", "label": "목욕탕 세신사", "prompt": "목욕탕 세신사, 오래된 동네 목욕탕"},
+        {"value": "claims", "label": "보험 조사관", "prompt": "보험 조사관, 사고를 의심하는 것이 일인 사람"},
+        {"value": "foley", "label": "폴리 아티스트", "prompt": "폴리 아티스트(영화 효과음 제작자), 소리로 가득한 녹음실"},
+        {"value": "prison_cook", "label": "교도소 영양사", "prompt": "교도소 영양사, 교도소 급식실"},
+        {"value": "rest_stop", "label": "고속도로 휴게소 직원", "prompt": "고속도로 휴게소 직원, 모두가 스쳐 가는 휴게소"},
+        {"value": "tree_doctor", "label": "나무 의사", "prompt": "나무 의사, 수백 년 된 마을 보호수"},
+        {"value": "elevator", "label": "엘리베이터 수리기사", "prompt": "엘리베이터 수리기사, 고층 아파트의 승강기 통로"},
+        {"value": "auction", "label": "경매사", "prompt": "경매사, 사연 있는 물건이 나오는 경매장"},
+        {"value": "ghost_writer", "label": "자서전 대필 작가", "prompt": "자서전 대필 작가, 남의 인생을 대신 쓰는 사람"},
+        {"value": "ice_rink", "label": "빙상장 정빙기 기사", "prompt": "빙상장 정빙기 기사, 관중이 떠난 새벽의 빙상장"}
       ]
     },
     {
@@ -145,55 +178,94 @@
       "title": "1. 기획안 3개 받기",
       "target": "claude",
       "file": "steps/01_concept.md",
-      "description": "트렌드 조사 결과를 바탕으로 서로 다른 기획안 3개를 받고 점수로 비교합니다.",
+      "description": "트렌드 조사 결과를 바탕으로 뻔한 설정 10개를 먼저 금지한 뒤, 서로 다른 기획안 3개를 받고 점수로 비교합니다.",
       "inputs": [
         {"id": "trend_report", "label": "0단계 결과 (트렌드 리포트)", "optional": true, "empty_prompt": "트렌드 리포트는 없습니다. 당신이 알고 있는 최근 트렌드를 기준으로 판단해 주세요."}
       ]
     },
     {
-      "id": "bible",
+      "id": "hook",
       "order": 2,
-      "title": "2. 시리즈 바이블 (인물·회차 구성)",
+      "title": "2. 훅 먼저 찍기 (12컷 비교)",
       "target": "claude",
-      "file": "steps/02_series_bible.md",
+      "file": "steps/02_hook_test.md",
+      "description": "기획안 3개의 첫 30초만 4컷씩 Veo 프롬프트로 받습니다. 결과를 'Veo 컷' 탭에서 나눠 영상을 만들고, 가장 궁금한 안 하나만 끝까지 제작하세요. 건너뛰어도 됩니다.",
+      "inputs": [
+        {"id": "concept_options", "label": "1단계 결과 (기획안 3개 전체)", "optional": false}
+      ]
+    },
+    {
+      "id": "bible",
+      "order": 3,
+      "title": "3. 시리즈 바이블 (인물·회차 구성)",
+      "target": "claude",
+      "file": "steps/03_series_bible.md",
       "description": "고른 기획안으로 인물 설정(캐릭터 DNA 포함), 세계관, 전체 회차 구성을 만듭니다.",
       "inputs": [
-        {"id": "chosen_concept", "label": "1단계에서 고른 기획안", "optional": false}
+        {"id": "chosen_concept", "label": "1단계에서 고른 기획안", "optional": false},
+        {"id": "hook_result", "label": "2단계에서 이긴 훅 (DNA·컷 4개·메모)", "optional": true, "empty_prompt": "훅 테스트는 하지 않았습니다."}
       ]
     },
     {
       "id": "script",
-      "order": 3,
-      "title": "3. 회차 대본 (10분)",
+      "order": 4,
+      "title": "4. 회차 대본 (10분)",
       "target": "claude",
-      "file": "steps/03_episode_script.md",
+      "file": "steps/04_episode_script.md",
       "description": "시리즈 바이블을 바탕으로 이번 회차의 10분 대본을 씬별 초 단위로 씁니다.",
       "inputs": [
-        {"id": "series_bible", "label": "2단계 결과 (시리즈 바이블)", "optional": false},
-        {"id": "prev_episode", "label": "이전 회차 대본 요약 (선택)", "optional": true, "empty_prompt": "이전 회차 정보는 없습니다. 바이블의 회차 구성을 따르세요."}
+        {"id": "series_bible", "label": "3단계 결과 (시리즈 바이블)", "optional": false},
+        {"id": "prev_episode", "label": "이전 회차 대본 요약", "optional": true, "empty_prompt": "이전 회차 정보는 없습니다. 바이블의 회차 구성을 따르세요."},
+        {"id": "next_direction", "label": "8단계 결과 (다음 화 수정 지시서)", "optional": true, "empty_prompt": "수정 지시는 없습니다."}
       ]
     },
     {
       "id": "review",
-      "order": 4,
-      "title": "4. 재미·독창성 검토",
+      "order": 5,
+      "title": "5. 재미·독창성 검토",
       "target": "claude",
-      "file": "steps/04_review.md",
+      "file": "steps/05_review.md",
       "description": "대본을 재미·독창성 기준으로 채점하고 고친 버전을 받습니다. 영상 작업 전에 하는 것을 권장합니다.",
       "inputs": [
-        {"id": "episode_script", "label": "3단계 결과 (회차 대본)", "optional": false}
+        {"id": "episode_script", "label": "4단계 결과 (회차 대본)", "optional": false}
       ]
     },
     {
       "id": "veo",
-      "order": 5,
-      "title": "5. Veo 컷 프롬프트",
+      "order": 6,
+      "title": "6. Veo 컷 프롬프트",
       "target": "claude",
-      "file": "steps/05_veo_shots.md",
+      "file": "steps/06_veo_shots.md",
       "description": "확정된 대본을 Veo에 바로 붙여넣을 수 있는 8초 컷 프롬프트 목록으로 바꿉니다. 결과의 각 컷을 Veo에 하나씩 넣으세요.",
       "inputs": [
-        {"id": "character_dna", "label": "2단계의 캐릭터 DNA 블록", "optional": false},
-        {"id": "final_script", "label": "확정 대본 (3단계 또는 4단계 수정본)", "optional": false}
+        {"id": "character_dna", "label": "3단계의 캐릭터 DNA 블록", "optional": false},
+        {"id": "final_script", "label": "확정 대본 (4단계 또는 5단계 수정본)", "optional": false}
+      ]
+    },
+    {
+      "id": "publish",
+      "order": 7,
+      "title": "7. 유튜브 공개 (제목·썸네일·쇼츠)",
+      "target": "claude",
+      "file": "steps/07_youtube_publish.md",
+      "description": "제목 후보, 썸네일 이미지 프롬프트, 9:16 예고 쇼츠 4컷을 받습니다. 쇼츠 컷은 'Veo 컷' 탭에서 나눠 쓰세요.",
+      "inputs": [
+        {"id": "final_script", "label": "확정 대본 (4단계 또는 5단계 수정본)", "optional": false},
+        {"id": "character_dna", "label": "3단계의 캐릭터 DNA 블록", "optional": false}
+      ]
+    },
+    {
+      "id": "improve",
+      "order": 8,
+      "title": "8. 다음 화 개선 (시청자 반응)",
+      "target": "claude",
+      "file": "steps/08_next_episode.md",
+      "description": "공개한 회차의 이탈 지점과 댓글로 다음 화 수정 지시서를 받습니다. 그다음 '이번에 만들 회차'를 1 올리고, 받은 지시서와 요약을 4단계에 붙여넣으세요.",
+      "inputs": [
+        {"id": "final_script", "label": "공개한 회차의 확정 대본", "optional": false},
+        {"id": "retention_notes", "label": "시청 이탈 지점 (예: 0:25에 40% 이탈)", "optional": false, "hint": "유튜브 스튜디오의 시청 지속 시간 그래프에서 뚝 떨어지는 시각과 남은 비율을 적으세요."},
+        {"id": "viewer_comments", "label": "시청자 댓글", "optional": true, "empty_prompt": "댓글은 아직 없습니다. 이탈 지점만으로 판단해 주세요.", "hint": "댓글을 그대로 복사해 붙여넣으세요."},
+        {"id": "series_bible", "label": "3단계 결과 (시리즈 바이블)", "optional": true, "empty_prompt": "바이블은 없습니다. 대본에서 알 수 있는 설정만 기준으로 삼으세요."}
       ]
     }
   ],
@@ -202,6 +274,6 @@
     "title": "올인원 마스터 프롬프트",
     "target": "claude",
     "file": "master.md",
-    "description": "한 번 붙여넣으면 Claude가 0~5단계를 대화로 진행합니다. 단계별로 다듬고 싶다면 단계별 프롬프트를 쓰세요."
+    "description": "한 번 붙여넣으면 Claude가 0~8단계를 대화로 진행합니다. 단계별로 다듬고 싶다면 단계별 프롬프트를 쓰세요."
   }
 }

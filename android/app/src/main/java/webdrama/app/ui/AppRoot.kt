@@ -22,6 +22,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Movie
@@ -151,6 +152,16 @@ private fun MainScaffold(vm: MainViewModel) {
 private fun ConditionsScreen(vm: MainViewModel, modifier: Modifier) {
     Column(modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("고른 조건은 모든 단계의 프롬프트에 들어갑니다.", style = MaterialTheme.typography.bodyMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = vm::drawStory, modifier = Modifier.weight(1f)) {
+                Icon(Icons.Default.Casino, null); Spacer(Modifier.padding(4.dp)); Text("이야기 뽑기")
+            }
+            OutlinedButton(onClick = vm::undoDraw, enabled = vm.canUndoDraw) { Text("이전으로") }
+        }
+        Text(
+            vm.drawn.ifEmpty { "낯선 직업, 트로프, 비트는 방식, 장르를 무작위로 섞습니다." },
+            style = if (vm.drawn.isEmpty()) MaterialTheme.typography.bodySmall else MaterialTheme.typography.titleSmall,
+        )
         for (variable in vm.renderer.manifest.variables) {
             when (variable.type) {
                 "select" -> SelectField(variable, vm.value(variable.id)) { vm.setValue(variable.id, it) }
@@ -241,7 +252,7 @@ private fun PromptScreen(vm: MainViewModel, modifier: Modifier) {
                     value = vm.input(input.id),
                     onValueChange = { vm.setInput(input.id, it) },
                     label = { Text(input.label + if (input.optional) " (선택)" else "") },
-                    placeholder = { Text("Claude가 준 답을 붙여넣으세요.") },
+                    placeholder = { Text(input.hint ?: "Claude가 준 답을 붙여넣으세요.") },
                     minLines = 3,
                     maxLines = 8,
                     trailingIcon = {
@@ -302,7 +313,7 @@ private fun VeoScreen(vm: MainViewModel, modifier: Modifier) {
         OutlinedTextField(
             value = vm.session.veoOutput,
             onValueChange = vm::setVeoOutput,
-            label = { Text("Claude가 준 Veo 컷 목록 전체") },
+            label = { Text("Claude가 준 컷 목록 (2·6·7단계 답 전체)") },
             minLines = 3,
             maxLines = 5,
             trailingIcon = {

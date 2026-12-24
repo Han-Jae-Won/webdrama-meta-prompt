@@ -1,6 +1,7 @@
 package webdrama.app
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -45,7 +46,14 @@ class AppUiTest {
         // 작품 조건 화면
         rule.onNodeWithText("작품 조건").performClick()
         rule.onNodeWithText("타깃 시청자").assertIsDisplayed()
+        rule.onNodeWithText("이전으로").assertIsNotEnabled()
+        rule.onNodeWithText("이야기 뽑기").performClick()
+        val vm = androidx.lifecycle.ViewModelProvider(rule.activity)[MainViewModel::class.java]
+        assertTrue(vm.value("job") != "auto" && vm.value("trope") != "auto")
+        rule.onNodeWithText(vm.drawn).assertIsDisplayed()
         rule.onRoot().captureRoboImage("$shotsDir/3-conditions.png")
+        rule.onNodeWithText("이전으로").performClick()
+        assertTrue(vm.value("job") == "auto" && vm.value("genre") == "auto")
 
         // Veo 컷 도우미
         rule.onNodeWithText("Veo 컷").performClick()

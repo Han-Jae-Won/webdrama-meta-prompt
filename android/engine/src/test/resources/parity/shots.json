@@ -137,6 +137,25 @@
     "problems": []
   },
   {
+    "name": "hook_and_teaser_labels",
+    "text": "### SHOT 4 — A안 4/4 (8s)\nShot: wide\nAvoid: x\n\n### SHOT 5 — B안 1/4 (8s)\nShot: close\nAvoid: y\n=== END OF SHOTS ===\n| A안 | |\n",
+    "shots": [
+      {
+        "number": 4,
+        "title": "SHOT 4 — A안 4/4 (8s)",
+        "body": "Shot: wide\nAvoid: x",
+        "prompt": "Shot: wide\nAvoid: x"
+      },
+      {
+        "number": 5,
+        "title": "SHOT 5 — B안 1/4 (8s)",
+        "body": "Shot: close\nAvoid: y",
+        "prompt": "Shot: close\nAvoid: y"
+      }
+    ],
+    "problems": []
+  },
+  {
     "name": "empty",
     "text": "",
     "shots": [],
